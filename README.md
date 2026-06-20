@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PingBack
+
+Never lose a customer to a missed call again. PingBack automatically sends a WhatsApp message to callers when you miss their call.
+
+## Features
+
+- **Instant Response**: Automatically texts back missed calls within 5 seconds via WhatsApp
+- **No App Required**: Uses carrier call forwarding - works on any phone (iOS & Android)
+- **Simple Setup**: One-time carrier code dial, takes 2 minutes
+- **Dashboard**: Track missed calls, message delivery status, and analytics
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Database**: PostgreSQL (Neon recommended for free tier)
+- **ORM**: Prisma
+- **Styling**: Tailwind CSS
+- **Auth**: NextAuth.js
+- **Telephony**: Exotel / Twilio (for detecting forwarded calls)
+- **Messaging**: WhatsApp Business API (via Gupshup or official Cloud API)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 18+
+- PostgreSQL database (get a free one at [Neon](https://neon.tech))
+- Exotel or Twilio account
+- WhatsApp Business API access (via Gupshup, Interakt, or official Cloud API)
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/pingback.git
+   cd pingback
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Set up environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Fill in your credentials in `.env`:
+   - `DATABASE_URL`: Your PostgreSQL connection string
+   - `NEXTAUTH_SECRET`: Generate with `openssl rand -base64 32`
+   - Exotel/Twilio credentials
+   - WhatsApp API credentials
+
+4. Set up the database:
+   ```bash
+   npx prisma migrate dev
+   ```
+
+5. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+6. Open [http://localhost:3000](http://localhost:3000)
+
+## How It Works
+
+```
+Customer calls business → Phone rings → No answer
+                                              ↓
+                              Call forwards to Exotel number
+                                              ↓
+                              Webhook triggers your server
+                                              ↓
+                              WhatsApp message sent to customer
+                                              ↓
+                              "Sorry we missed your call! We'll call back soon."
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Vercel (Recommended)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Push to GitHub
+2. Import project in Vercel
+3. Add environment variables
+4. Deploy
 
-## Learn More
+### Environment Variables for Production
 
-To learn more about Next.js, take a look at the following resources:
+```
+DATABASE_URL=your-neon-db-url
+NEXTAUTH_SECRET=your-production-secret
+NEXTAUTH_URL=https://your-domain.com
+EXOTEL_SID=...
+EXOTEL_API_KEY=...
+EXOTEL_API_TOKEN=...
+WHATSAPP_API_KEY=...
+WHATSAPP_SOURCE_NUMBER=...
+NEXT_PUBLIC_FORWARDING_NUMBER=your-exotel-number
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Webhook Configuration
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Exotel
 
-## Deploy on Vercel
+Set your webhook URL in Exotel dashboard:
+```
+https://your-domain.com/api/webhook/exotel
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Twilio
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set your webhook URL in Twilio console:
+```
+https://your-domain.com/api/webhook/twilio
+```
+
+## License
+
+MIT

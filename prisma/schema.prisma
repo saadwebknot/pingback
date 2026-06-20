@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id                String     @id @default(cuid())
+  name              String
+  ownerName         String
+  email             String     @unique
+  password          String
+  phone             String
+  whatsappNumber    String
+  carrier           Carrier
+  forwardingNumber  String?
+  isActive          Boolean    @default(true)
+  messageTemplate   String     @default("Hi! Sorry we missed your call at {{businessName}}. We'll get back to you shortly. Reply here if urgent!")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  
+  callLogs          CallLog[]
+}
+
+model CallLog {
+  id              String      @id @default(cuid())
+  businessId      String
+  callerNumber    String
+  callTime        DateTime    @default(now())
+  callStatus      CallStatus
+  messageSent     Boolean     @default(false)
+  messageSentAt   DateTime?
+  messageStatus   String?
+  whatsappMessageId String?
+  
+  business        Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  @@index([businessId])
+  @@index([callerNumber])
+  @@index([callTime])
+}
+
+enum Carrier {
+  JIO
+  AIRTEL
+  VI
+  BSNL
+  OTHER
+}
+
+enum CallStatus {
+  MISSED
+  BUSY
+  NO_ANSWER
+  REJECTED
+}
